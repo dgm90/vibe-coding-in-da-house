@@ -392,16 +392,25 @@ function updateCharProgress() {
     // Update numerical representation
     charCountText.textContent = charsRemaining;
     
-    // Format coloring warning/danger
+    // Format coloring warning/danger & handle button lock
     if (charsRemaining < 0) {
         charCountText.className = 'char-count-numeric danger';
         charProgressCircle.style.stroke = '#ef4444'; // Red
+        composerTweetBtn.disabled = true;
+        composerTweetBtn.style.opacity = '0.5';
+        composerTweetBtn.style.cursor = 'not-allowed';
     } else if (charsRemaining <= 30) {
         charCountText.className = 'char-count-numeric warning';
         charProgressCircle.style.stroke = '#f59e0b'; // Amber
+        composerTweetBtn.disabled = false;
+        composerTweetBtn.style.opacity = '1';
+        composerTweetBtn.style.cursor = 'pointer';
     } else {
         charCountText.className = 'char-count-numeric';
         charProgressCircle.style.stroke = '#1da1f2'; // Twitter Blue
+        composerTweetBtn.disabled = false;
+        composerTweetBtn.style.opacity = '1';
+        composerTweetBtn.style.cursor = 'pointer';
     }
     
     // Circular Ring offset calculation

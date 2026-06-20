@@ -122,6 +122,31 @@ body {
     line-height: 1.6;
 }
 
+/* Smooth Transitions for Liquid Theme Swapping */
+body, 
+.sidebar-panel, 
+.status-card, 
+.filter-chip, 
+#search-input, 
+.feed-content, 
+.release-card, 
+.card-body, 
+.card-body code, 
+.card-footer, 
+.btn-icon, 
+.modal-card, 
+#tweet-textarea, 
+.toast,
+.chip-badge,
+.timeline-dot {
+    transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                background 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                color 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+                box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* Ambient glow blobs */
 .glow-blob {
     position: fixed;
