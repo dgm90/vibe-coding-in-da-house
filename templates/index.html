@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse - GCP Update Tracker</title>
+    <meta name="description" content="A premium web dashboard to track, filter, and share Google Cloud BigQuery release notes in real-time. Created with glassmorphism aesthetics.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Background Ambient Glow Blobs -->
+    <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+    <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+    <div class="glow-blob glow-blob-3" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- Sidebar / Control Panel -->
+        <aside class="sidebar-panel">
+            <header class="app-header">
+                <div class="logo-wrapper">
+                    <!-- Custom SVG Glowing Logo resembling data pipelines & BigQuery -->
+                    <svg class="app-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#logo-grad-1)"/>
+                        <path d="M2 17L12 22L22 17M2 12L12 17L22 12" stroke="url(#logo-grad-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logo-grad-1" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#3b82f6"/>
+                                <stop offset="1" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                            <linearGradient id="logo-grad-2" x1="2" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#60a5fa"/>
+                                <stop offset="1" stop-color="#a78bfa"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="logo-pulse"></div>
+                </div>
+                <div class="brand-text">
+                    <h1 class="brand-title">BQ Release <span class="accent-text">Pulse</span></h1>
+                    <p class="brand-subtitle">Google Cloud Feed Explorer</p>
+                </div>
+            </header>
+
+            <!-- Search Control -->
+            <div class="search-box">
+                <label for="search-input" class="sr-only">Search release notes</label>
+                <div class="search-input-wrapper">
+                    <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search updates..." autocomplete="off">
+                    <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear search" type="button" style="display: none;">
+                        &times;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sync Status Card -->
+            <div class="status-card glass">
+                <div class="status-row">
+                    <span class="status-label">Engine Status:</span>
+                    <span id="sync-status" class="status-value status-online">Connected</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Total Notes:</span>
+                    <span id="notes-count" class="status-value font-mono">0</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">DataSource:</span>
+                    <span id="cache-indicator" class="status-value label-badge bg-blue">Loading...</span>
+                </div>
+                <div class="status-row date-row">
+                    <span class="status-label">Updated:</span>
+                    <span id="last-updated-time" class="status-value time-ago">Pending</span>
+                </div>
+                <button id="refresh-action-btn" class="btn btn-primary refresh-btn" aria-label="Refresh Feed" type="button">
+                    <span class="refresh-spinner" id="btn-spinner"></span>
+                    <span class="btn-text">Sync Live Data</span>
+                </button>
+                <button id="export-csv-btn" class="btn btn-secondary" aria-label="Export to CSV" type="button">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon-svg" style="width: 16px; height: 16px; margin-right: 4px;">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span>Export to CSV</span>
+                </button>
+            </div>
+
+            <!-- Type Filtering Section -->
+            <div class="filters-section">
+                <h2 class="section-heading">Filter Categories</h2>
+                <div class="filter-chips" id="categories-container">
+                    <!-- Chips dynamically rendered via JS -->
+                    <button class="filter-chip active" data-category="all" id="filter-all">
+                        <span class="chip-color chip-all"></span>
+                        <span class="chip-label">All Updates</span>
+                        <span class="chip-badge" id="count-all">0</span>
+                    </button>
+                </div>
+            </div>
+            
+            <footer class="sidebar-footer">
+                <p>&copy; 2026 BigQuery Release Pulse</p>
+                <p>Official XML feed parsing engine.</p>
+            </footer>
+        </aside>
+
+        <!-- Main Content Feed -->
+        <main class="feed-content">
+            <header class="feed-header">
+                <div class="feed-title-section">
+                    <h2 class="feed-title" id="current-filter-title">All Release Notes</h2>
+                    <p class="feed-description" id="feed-results-summary">Showing all available updates from BigQuery.</p>
+                </div>
+                <div class="feed-view-controls" style="display: flex; align-items: center; gap: 10px;">
+                    <button id="theme-toggle" class="toggle-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode" type="button">
+                        <svg id="theme-icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width: 18px; height: 18px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                        </svg>
+                        <svg id="theme-icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width: 18px; height: 18px; display: none;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                    <div class="view-toggle">
+                        <button id="view-timeline" class="toggle-btn active" title="Timeline View" aria-label="Timeline View">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </button>
+                        <button id="view-grid" class="toggle-btn" title="Grid View" aria-label="Grid View">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Loading State -->
+            <div id="feed-loading" class="feed-state-indicator">
+                <div class="quantum-spinner"></div>
+                <p class="indicator-text">Syncing with Google Cloud servers...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="feed-error" class="feed-state-indicator" style="display: none;">
+                <div class="error-icon-wrapper">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <h3 class="error-title">Sync Failure</h3>
+                <p id="error-message" class="error-description">Unable to parse release notes feed. Please verify network connectivity.</p>
+                <button id="error-retry-btn" class="btn btn-secondary">Retry Sync</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="feed-empty" class="feed-state-indicator" style="display: none;">
+                <div class="empty-icon-wrapper">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="empty-title">No matches found</h3>
+                <p class="empty-description">Try adjusting your filters or refining your search keywords.</p>
+            </div>
+
+            <!-- Timeline/Grid Feed Container -->
+            <div id="notes-feed" class="notes-feed timeline-layout">
+                <!-- Notes will be loaded here dynamically -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Premium Twitter Composer Modal Dialog -->
+    <div id="tweet-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card glass">
+            <header class="modal-header">
+                <h3 id="modal-title" class="modal-card-title">Share Release Note</h3>
+                <button id="modal-close-btn" class="modal-close" aria-label="Close modal">&times;</button>
+            </header>
+            <div class="modal-body">
+                <!-- Custom simulated Twitter composer UI -->
+                <div class="twitter-composer-container">
+                    <div class="composer-profile">
+                        <div class="composer-avatar">
+                            <!-- SVG Twitter bird/avatar -->
+                            <svg viewBox="0 0 24 24" class="avatar-svg" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"></path>
+                            </svg>
+                        </div>
+                        <div class="profile-details">
+                            <span class="profile-name">Cloud Developer</span>
+                            <span class="profile-handle">@CloudExplorer</span>
+                        </div>
+                    </div>
+
+                    <div class="composer-editor">
+                        <textarea id="tweet-textarea" placeholder="What's happening in cloud data?" maxlength="1000"></textarea>
+                    </div>
+
+                    <!-- HashTags Toggle Buttons -->
+                    <div class="hashtag-helper">
+                        <span class="helper-label">Add Hashtags:</span>
+                        <div class="helper-chips">
+                            <button type="button" class="tag-toggle-btn" data-tag="#BigQuery">#BigQuery</button>
+                            <button type="button" class="tag-toggle-btn" data-tag="#GCP">#GCP</button>
+                            <button type="button" class="tag-toggle-btn" data-tag="#DataEngineering">#DataEngineering</button>
+                            <button type="button" class="tag-toggle-btn" data-tag="#GoogleCloud">#GoogleCloud</button>
+                        </div>
+                    </div>
+
+                    <div class="composer-footer">
+                        <!-- Custom SVG circular progress indicator for 280-char limit -->
+                        <div class="char-count-indicator">
+                            <svg class="progress-ring" width="30" height="30">
+                                <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="2.5" fill="transparent" r="11" cx="15" cy="15"/>
+                                <circle id="char-progress-circle" class="progress-ring__circle" stroke="#1da1f2" stroke-width="2.5" fill="transparent" r="11" cx="15" cy="15"/>
+                            </svg>
+                            <span id="char-count-text" class="char-count-numeric">280</span>
+                        </div>
+                        
+                        <div class="composer-actions">
+                            <button id="composer-copy-btn" class="btn btn-secondary-icon" title="Copy text to clipboard">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon-svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                                </svg>
+                                <span class="btn-text-responsive">Copy</span>
+                            </button>
+                            <button id="composer-tweet-btn" class="btn btn-tweet">
+                                <!-- Twitter/X Logo SVG -->
+                                <svg viewBox="0 0 24 24" class="btn-tweet-icon" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                                </svg>
+                                Post on X
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Copy Notification Toast -->
+    <div id="toast-notification" class="toast" role="alert" aria-live="polite">
+        <div class="toast-content">
+            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="toast-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <!-- JavaScript code -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
